@@ -91,7 +91,10 @@ function auto(rule,text){
   }
   m=r.match(new RegExp("^("+no+"|do not say |don't say |never say |include |mention |say |use )(?:the (?:word|phrase) )?\"([^\"]+)\"$"));
   if(m){
-    const has=text.toLowerCase().replace(/[’‘]/g,"'").includes(m[2]),want=/^(include|mention|say|use) $/.test(m[1]);
+    // Whole words only, so "art" is not found inside "start".
+    const q=m[2].trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+'),edge=c=>/[\p{L}\p{N}]/u.test(c);
+    const find=new RegExp((edge(m[2].trim()[0]||'')?'(?<![\\p{L}\\p{N}])':'')+q+(edge(m[2].trim().slice(-1))?'(?![\\p{L}\\p{N}])':''),'u');
+    const has=find.test(text.toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"')),want=/^(include|mention|say|use) $/.test(m[1]);
     return {ok:has===want,why:(has?'Found':'Did not find')+' “'+(rule.match(/["“]([^"”]+)["”]/)||m)[1]+'”.'};
   }
   return null;
