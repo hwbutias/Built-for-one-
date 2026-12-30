@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The browser itself blocks this page from sending anything anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>One at a time</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f3efe4;--card:#fffdf7;--ink:#23283a;--soft:#555b6e;--line:#8a8d99;--go:#2c4a8c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 Verdana,"DejaVu Sans",Geneva,sans-serif}
+main{max-width:760px;margin:auto;padding:36px 20px 56px}
+h1{font-size:30px;line-height:1.3;margin:0 0 8px}h2{font-size:21px;margin:28px 0 8px}
+p{margin:0 0 16px}.soft{color:var(--soft);font-size:17px}
+textarea,input{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0 14px}
+label{font-weight:700}
+button{font:inherit;font-weight:700;min-height:54px;padding:10px 20px;border:2px solid var(--go);border-radius:10px;background:#fff;color:var(--go);cursor:pointer}
+button.main{background:var(--go);color:#fff}
+button.plain{border-color:transparent;background:none;text-decoration:underline;padding:10px 6px}
+:focus-visible{outline:4px solid #c96a00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#card{background:var(--card);border-radius:16px;padding:28px;margin:8px 0 18px;overflow-wrap:anywhere}
+#title{font-size:27px;line-height:1.45;margin:0;outline:none}
+#detail{white-space:pre-line;margin:14px 0 0}#card a{color:var(--go);font-weight:700;display:inline-block;padding:8px 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choices button{text-align:left}.choices small{display:block;font-weight:400;font-size:16px}
+ul{list-style:none;padding:0;margin:0 0 20px}li label{display:flex;gap:12px;font-weight:400;padding:10px 0;overflow-wrap:anywhere}li input{width:24px;height:24px;margin:3px 0 0;flex:none}
+details{margin:26px 0 0}summary{cursor:pointer;font-weight:700;padding:10px 0}
+#demo{background:var(--ink);color:#fff;text-align:center;padding:10px 20px;font-size:17px}
+[hidden]{display:none!important}
+@media(max-width:560px){main{padding:22px 14px 40px}#card{padding:20px}#title{font-size:23px}.choices{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="demo" hidden>Sample view with made-up work. Nothing here is saved.</div>
+<main>
+<div id="add">
+  <h1 id="h1add" tabindex="-1">Paste the update. See one thing at a time.</h1>
+  <label for="in">Update from Claude</label>
+  <textarea id="in" rows="9"></textarea>
+  <div class="row"><button class="main" id="start">Show me the first one</button><button class="plain" id="back" hidden>Go back</button></div>
+  <details><summary>Make Claude's updates shorter</summary>
+    <p>Add this to your Claude routines, so they only bring you what needs you.</p>
+    <button id="copyfmt">Copy instructions for my routines</button></details>
+</div>
+<div id="one" hidden>
+  <div class="row" style="justify-content:space-between"><p id="left" class="soft" style="margin:0"></p><button class="plain" id="undo">Undo last</button></div>
+  <div id="card"><p id="group" class="soft"></p><h1 id="title" tabindex="-1"></h1><p id="detail"></p><div id="links"></div>
+    <button class="plain" id="say" hidden>Read it to me</button></div>
+  <div class="choices" id="choices">
+    <button data-s="ok">Approve<small>Claude can go ahead</small></button>
+    <button data-s="fix">Send back<small>Claude needs to change it</small></button>
+    <button data-s="me">I'll do it<small>It needs me</small></button>
+    <button data-s="later">Not now<small>Bring it back later</small></button>
+  </div>
+  <div id="notebox" hidden><label for="note">What does Claude need to know?</label><input id="note" autocomplete="off">
+    <div class="row"><button class="main" id="send">Send back</button><button id="cancel">Cancel</button></div></div>
+  <details id="skipbox" hidden><summary id="skipsum"></summary><p id="skipped" class="soft" style="white-space:pre-line"></p></details>
+</div>
+<div id="done" hidden>
+  <h1 id="h1done" tabindex="-1"></h1>
+  <p id="tally" class="soft"></p>
+  <div class="row"><button class="main" id="copy">Copy my decisions for Claude</button><button id="again" hidden></button></div>
+  <div id="mine" hidden><h2>Only you can do these</h2><ul id="todo"></ul></div>
+  <div class="row"><button id="next">Paste a new update</button><button class="plain" id="undo2">Undo last</button></div>
+</div>
+<p id="msg" role="status" style="margin-top:16px;font-weight:700"></p>
+<textarea id="manual" rows="8" readonly hidden aria-label="Text to copy yourself"></textarea>
+</main>
+<script>
+const $=id=>document.getElementById(id),demo=new URLSearchParams(location.search).has('demo'),KEY='one-at-a-time';
+let S={items:[],order:[],skipped:[],copied:true},voice=null;
+const clean=s=>s.replace(/\*\*|__|`/g,'').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'$1 $2').trim();
+const BUL=/^(\s*)(?:[-*•]|\d+[.)])\s+(?:\[[ xX]?\]\s+)?(.*)$/;
+
+// Turn an update into items. Anything not used is kept in "skipped" and shown, never silently dropped.
+function parse(text){
+  const L=text.replace(/\t/g,'  ').split(/\r?\n/),items=[],skipped=[];
+  const b=L.map(l=>l.match(BUL)).filter(Boolean);
+  if(!b.length){
+    text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const [t,...d]=x.split('\n').map(clean);items.push({title:t.replace(/^#+\s*/,''),detail:d.join('\n'),group:''})});
+    return {items,skipped};
+  }
+  const base=Math.min(...b.map(m=>m[1].length));let group='',cur=null;
+  L.forEach(l=>{
+    if(!l.trim()){if(cur)cur.gap=true;return}
+    const m=l.match(BUL);
+    if(m&&m[1].length<=base+1){cur={title:clean(m[2]),lines:[],group};items.push(cur);return}
+    const indented=/^\s{2,}/.test(l),head=/^\s*#+\s/.test(l)||(!m&&!indented&&(/:\s*(\*\*)?$/.test(l)||/^\*\*[^*]+\*\*$/.test(l.trim())));
+    if(cur&&!head&&(m||indented||!cur.gap)){cur.lines.push(clean(m?m[2]:l));return}
+    if(head&&l.length<90){group=clean(l.replace(/^\s*#+\s*/,'')).replace(/:$/,'');cur=null;return}
+    skipped.push(clean(l));cur=null;
+  });
+  return {items:items.map(i=>({title:i.title,detail:i.lines.join('\n'),group:i.group})),skipped};
+}
+const by=s=>S.items.filter(i=>i.s===s),open_=()=>S.items.filter(i=>!i.s);
+function save(){if(!demo)try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function show(id,focus){if('speechSynthesis' in window)speechSynthesis.cancel();['add','one','done'].forEach(x=>$(x).hidden=x!==id);$('notebox').hidden=true;$('choices').hidden=false;if(focus)$(focus).focus()}
+const URLS=/https?:\/\/[^\s)>\]]+/g;
+function go(focus=true){
+  save();$('msg').textContent='';$('manual').hidden=true;
+  if(!S.items.length){$('back').hidden=true;return show('add',focus&&'in')}
+  const it=open_()[0];
+  if(!it)return finish(focus);
+  const n=open_().length;
+  $('left').textContent=n===1?'Last one':n+' left';$('undo').hidden=!S.order.length;
+  $('group').textContent=it.group;$('group').hidden=!it.group;
+  const strip=s=>s.replace(URLS,'').replace(/[ :\-]+$/gm,'').trim();
+  $('title').textContent=strip(it.title)||it.title;$('detail').textContent=strip(it.detail);$('detail').hidden=!strip(it.detail);
+  $('links').textContent='';[...new Set((it.title+' '+it.detail).match(URLS)||[])].forEach(u=>{u=u.replace(/[.,;]+$/,'');const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open '+u.replace(/^https?:\/\//,'').slice(0,50);const d=document.createElement('div');d.append(a);$('links').append(d)});
+  $('skipbox').hidden=!S.skipped.length;$('skipsum').textContent='Text I left out ('+S.skipped.length+(S.skipped.length===1?' line)':' lines)');$('skipped').textContent=S.skipped.join('\n');
+  show('one',focus&&'title');
+}
+function finish(focus){
+  const later=by('later').length,me=by('me');
+  $('h1done').textContent="You've decided on everything.";
+  $('tally').textContent=[[by('ok').length,'approved'],[by('fix').length,'sent back'],[me.length,'for you'],[later,'for later']].filter(x=>x[0]).map(x=>x.join(' ')).join(', ')+'.';
+  $('again').hidden=!later;$('again').textContent='Look at the '+later+' for later';
+  $('mine').hidden=!me.length;$('todo').textContent='';
+  me.forEach(i=>{const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span');c.type='checkbox';c.checked=!!i.done;c.onchange=()=>{i.done=c.checked;save()};s.textContent=i.title;l.append(c,s);li.append(l);$('todo').append(li)});
+  $('undo2').hidden=!S.order.length;show('done',focus&&'h1done');
+}
+function decide(s,note){const i=open_()[0];if(!i)return;i.s=s;i.note=note||'';S.order.push(S.items.indexOf(i));S.copied=false;go()}
+function undo(){const k=S.order.pop();if(k===undefined)return;const i=S.items[k];delete i.s;i.note='';S.copied=false;go()}
+async function copy(t,ok){$('manual').hidden=true;try{await navigator.clipboard.writeText(t);$('msg').textContent=ok}catch{$('manual').value=t;$('manual').hidden=false;$('manual').focus();$('manual').select();$('msg').textContent='Your browser blocked copying. The text is selected below: press Ctrl+C or Cmd+C.'}}
+$('start').onclick=()=>{
+  const p=parse($('in').value);
+  if(!p.items.length){$('msg').textContent='Paste an update first.';$('in').focus();return}
+  const keep=S.items.filter(i=>!i.s||i.s==='later'||(i.s==='me'&&!i.done)).map(i=>i.s==='later'?{title:i.title,detail:i.detail,group:i.group}:i);
+  const k=i=>i.title+'\n'+i.detail,seen=new Set(keep.map(k));
+  S={items:[...keep,...p.items.filter(i=>!seen.has(k(i))&&seen.add(k(i)))],order:[],skipped:p.skipped,copied:true};
+  $('in').value='';go();
+};
+$('choices').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s==='fix'){$('choices').hidden=true;$('notebox').hidden=false;$('note').value='';$('note').focus()}else decide(b.dataset.s)};
+$('send').onclick=()=>decide('fix',$('note').value.trim());
+$('note').onkeydown=e=>{if(e.key==='Enter')$('send').click();if(e.key==='Escape')$('cancel').click()};
+$('cancel').onclick=()=>{$('notebox').hidden=true;$('choices').hidden=false;$('choices').children[1].focus()};
+$('undo').onclick=$('undo2').onclick=undo;
+$('again').onclick=()=>{S.items.forEach(i=>{if(i.s==='later')delete i.s});S.order=[];go()};
+$('next').onclick=()=>{if(!S.copied&&!confirm('You have not copied your decisions for Claude yet. Continue anyway?'))return;$('back').hidden=false;$('msg').textContent='';$('manual').hidden=true;show('add','in')};
+$('back').onclick=()=>go();
+$('copy').onclick=()=>{
+  const sec=(h,s)=>by(s).length?'\n\n'+h+'\n'+by(s).map(i=>'- '+i.title+(i.group?' ['+i.group+']':'')+(i.note?'\n  My note: '+i.note:'')).join('\n'):'';
+  S.copied=true;save();
+  copy('These are my decisions on your update. Act only on what is listed here.'+sec('APPROVED. Go ahead:','ok')+sec('SENT BACK. Change these, then show me again. If I left no note, ask me one short question:','fix')+sec('I AM DOING THESE. Leave them alone:','me')+sec('NOT NOW. Do nothing yet, and include them in your next update:','later'),'Copied. Paste it into Claude.');
+};
+$('copyfmt').onclick=()=>copy('When you give me an update, list only the things that need a decision from me. Use one bullet for each. Start with the decision you need, in under 12 words. Under it, add one short indented sentence saying why it matters, and a link if there is one. Put the most urgent first and leave out anything that needs nothing from me.','Copied. Add it to your routine instructions.');
+// Only voices that run on the laptop, because some browser voices send the text to a server.
+function findVoice(){voice=speechSynthesis.getVoices().find(v=>v.localService&&/^en/i.test(v.lang))||null;$('say').hidden=!voice}
+if('speechSynthesis' in window){findVoice();speechSynthesis.onvoiceschanged=findVoice;
+  $('say').onclick=()=>{if(speechSynthesis.speaking)return speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('title').textContent+'. '+$('detail').textContent);u.voice=voice;speechSynthesis.speak(u)}}
+if(demo){$('demo').hidden=false;const p=parse(`Here is your update for the last hour.
+
+**Needs approval:**
+- Approve the reply to the design team about Tuesday's demo
+  They are waiting to confirm the room.
+- Approve three new tickets for the login page work
+  All three are small and nobody is assigned yet.
+
+**Needs review:**
+- Review the change to the backup script
+  It passed its tests, but it changes how long backups are kept.
+  https://example.com/change/42
+- Decide who covers support on Friday
+  Two people have asked for the day off.`);S={items:p.items,order:[],skipped:p.skipped,copied:true}}
+else try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.items))S=d}catch{}
+go(false);
+</script>
+</body>
+</html>
