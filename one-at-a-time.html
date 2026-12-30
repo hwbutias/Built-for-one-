@@ -39,7 +39,8 @@ details{margin:26px 0 0}summary{cursor:pointer;font-weight:700;padding:10px 0}
 <div id="add">
   <h1 id="h1add" tabindex="-1">Paste the update. See one thing at a time.</h1>
   <label for="in">Update from Claude</label>
-  <textarea id="in" rows="9"></textarea>
+  <textarea id="in" rows="9" aria-describedby="priv"></textarea>
+  <p class="soft" id="priv">What you paste stays in this browser. This page is not connected to Claude, so you copy your decisions back yourself.</p>
   <div class="row"><button class="main" id="start">Show me the first one</button><button class="plain" id="back" hidden>Go back</button></div>
   <details><summary>Make Claude's updates shorter</summary>
     <p>Add this to your Claude routines, so they only bring you what needs you.</p>
