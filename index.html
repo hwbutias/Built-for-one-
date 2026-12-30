@@ -92,7 +92,7 @@ function auto(rule,text){
   m=r.match(new RegExp("^("+no+"|do not say |don't say |never say |include |mention |say |use )(?:the (?:word|phrase) )?\"([^\"]+)\"$"));
   if(m){
     const has=text.toLowerCase().replace(/[’‘]/g,"'").includes(m[2]),want=/^(include|mention|say|use) $/.test(m[1]);
-    return {ok:has===want,why:(has?'Found':'Did not find')+' “'+m[2]+'”.'};
+    return {ok:has===want,why:(has?'Found':'Did not find')+' “'+(rule.match(/["“]([^"”]+)["”]/)||m)[1]+'”.'};
   }
   return null;
 }
