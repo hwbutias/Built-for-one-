@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Did it listen?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#eaf0ee;--card:#fff;--ink:#16302b;--soft:#4c645e;--line:#7d938d;--go:#0b5d4e;--bad:#a32a1c;--badbg:#fbe9e5;--okbg:#e0f1ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 24px 48px}
+h1{font-size:32px;line-height:1.15;margin:0}
+header p{margin:6px 0 24px;color:var(--soft)}
+main{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+section{background:var(--card);border-radius:12px;padding:22px;min-width:0}
+h2{font-size:21px;margin:0 0 14px}
+label{display:block;font-weight:600;margin:0 0 5px}
+.hint{color:var(--soft);font-size:15px;margin:0 0 7px}
+textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:11px;resize:vertical;margin-bottom:18px}
+button{font:inherit;font-weight:600;min-height:46px;padding:9px 18px;border-radius:8px;border:1px solid var(--go);background:#fff;color:var(--go);cursor:pointer}
+button.main{background:var(--go);color:#fff}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+:focus-visible{outline:3px solid #d98200;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{min-height:26px;margin:10px 0 0;font-weight:600}
+ol{list-style:none;margin:0 0 16px;padding:0}
+li{padding:12px;border-radius:8px;margin-bottom:8px;background:#f1f4f3;overflow-wrap:anywhere}
+li.ok{background:var(--okbg)}li.bad{background:var(--badbg)}
+li strong{display:block}li.bad span{color:var(--bad);font-weight:600}
+li .row{margin-top:8px}li button{min-height:44px;padding:5px 16px}
+#sum{font-size:19px;font-weight:700;margin:0 0 12px}
+#demo{background:var(--ink);color:#fff;padding:9px 24px;text-align:center}
+#manual{width:100%;margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:800px){main{grid-template-columns:1fr}.wrap{padding:20px 14px 40px}section{padding:16px}}
+</style>
+</head>
+<body>
+<div id="demo" hidden>Sample view with made-up text. Nothing here is saved.</div>
+<div class="wrap">
+<header><h1>Did it listen?</h1><p>Give Claude your rules, then check which ones it missed.</p></header>
+<main>
+<section>
+<h2>1. Tell Claude</h2>
+<label for="task">What do you want done?</label>
+<textarea id="task" rows="4"></textarea>
+<label for="rules">Your rules</label>
+<p class="hint" id="rh">One rule on each line. They stay here for next time.</p>
+<textarea id="rules" rows="7" aria-describedby="rh" placeholder="Under 100 words&#10;No bullet points&#10;Use simple English"></textarea>
+<div class="row"><button class="main" id="copy">Copy for Claude</button><button id="new">New task, same rules</button></div>
+<p class="msg" id="m1" role="status"></p>
+</section>
+<section>
+<h2>2. Check its answer</h2>
+<label for="ans">Paste what Claude wrote</label>
+<textarea id="ans" rows="7"></textarea>
+<div id="res" hidden>
+<p id="sum" role="status"></p><ol id="list"></ol>
+<button class="main" id="fix" hidden>Copy message to fix it</button>
+</div>
+<p class="msg" id="m2" role="status"></p>
+</section>
+</main>
+<textarea id="manual" rows="6" readonly hidden aria-label="Text to copy yourself"></textarea>
+</div>
+<script>
+const $=id=>document.getElementById(id), demo=new URLSearchParams(location.search).has('demo'), KEY='did-it-listen';
+let verdict={};
+const rules=()=>$('rules').value.split('\n').map(s=>s.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').trim()).filter(Boolean);
+const isBullet=l=>/^\s*(?:[-*•]|\d+[.)])\s+/.test(l);
+const plural=(n,u)=>n+' '+u+(n===1?'':'s');
+
+// Only judge a rule when the WHOLE line is understood. Anything else is left to him.
+function auto(rule,text){
+  const r=rule.toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[.!]+$/,'').trim();
+  const lead="(?:please )?(?:(?:keep it|make it|write|use|it must be|must be|it should be) )?";
+  let m=r.match(new RegExp("^"+lead+"(under|below|less than|fewer than|at most|no more than|not more than|maximum|maximum of|max|up to|within|at least|minimum|minimum of|more than|over|exactly|do not exceed|don't exceed|not over)? ?(\\d+) (word|paragraph)s?( max| maximum| or less| or fewer)?$"));
+  if(m&&(m[1]||m[4])){
+    const n=+m[2],u=m[3],o=m[1]||'at most';
+    const c=u==='word'?(text.match(/[\p{L}\p{N}]+(?:['’.,\-][\p{L}\p{N}]+)*/gu)||[]).length:text.split(/\n\s*\n/).filter(s=>s.trim()).length;
+    const ok=/^(under|below|less than|fewer than)$/.test(o)?c<n:/^(at least|min)/.test(o)?c>=n:/^(more than|over)$/.test(o)?c>n:o==='exactly'?c===n:c<=n;
+    return {ok,why:'It wrote '+plural(c,u)+'.'};
+  }
+  const no="(?:no|avoid|never use|do not use|don't use|dont use|without)(?: any)? ";
+  if(new RegExp("^"+no+"(bullet points?|bullets|lists?)$").test(r)){
+    const c=text.split('\n').filter(isBullet).length;return {ok:!c,why:c?'It used '+plural(c,'list line')+'.':'No list lines found.'};
+  }
+  if(new RegExp("^"+no+"emojis?$").test(r)){
+    const c=(text.match(/\p{Extended_Pictographic}/gu)||[]).length;return {ok:!c,why:c?'It used '+plural(c,'emoji')+'.':'No emojis found.'};
+  }
+  m=r.match(new RegExp("^("+no+"|do not say |don't say |never say |include |mention |say |use )(?:the (?:word|phrase) )?\"([^\"]+)\"$"));
+  if(m){
+    const has=text.toLowerCase().replace(/[’‘]/g,"'").includes(m[2]),want=/^(include|mention|say|use) $/.test(m[1]);
+    return {ok:has===want,why:(has?'Found':'Did not find')+' “'+m[2]+'”.'};
+  }
+  return null;
+}
+const results=()=>rules().map(rule=>{const a=auto(rule,$('ans').value);return a?{rule,...a,auto:true}:{rule,ok:verdict[rule],why:''}});
+
+function render(){
+  const has=$('ans').value.trim(),rs=has?results():[];
+  $('res').hidden=!has;$('list').textContent='';if(!has)return;
+  rs.forEach((x,i)=>{
+    const li=document.createElement('li'),b=document.createElement('strong'),s=document.createElement('span');
+    li.className=x.ok===true?'ok':x.ok===false?'bad':'';b.textContent=x.rule;
+    s.textContent=x.auto?(x.ok?'Followed. ':'Missed. ')+x.why:x.ok===undefined?'Your call: did it follow this?':x.ok?'You said it followed this.':'You said it missed this.';
+    li.append(b,s);
+    if(!x.auto){
+      const row=document.createElement('div');row.className='row';
+      [['Yes',true],['No',false]].forEach(([t,v])=>{const k=document.createElement('button');k.textContent=t;k.id='v'+i+t;
+        k.setAttribute('aria-pressed',x.ok===v);k.setAttribute('aria-label',t+': '+x.rule);
+        k.onclick=()=>{verdict[x.rule]=v;render();$('v'+i+t).focus()};row.append(k)});
+      li.append(row);
+    }
+    $('list').append(li);
+  });
+  const bad=rs.filter(x=>x.ok===false).length,ask=rs.filter(x=>x.ok===undefined).length;
+  $('sum').textContent=!rs.length?'Add at least one rule on the left to check against.':
+    [bad?'It missed '+plural(bad,'rule')+'.':'',ask?plural(ask,'rule')+' for you to judge.':''].filter(Boolean).join(' ')||'It followed every rule.';
+  $('fix').hidden=!bad;
+}
+async function copy(text,msg,done){
+  $('manual').hidden=true;
+  try{await navigator.clipboard.writeText(text);$(msg).textContent=done}
+  catch{$('manual').value=text;$('manual').hidden=false;$('manual').focus();$('manual').select();$(msg).textContent='Your browser blocked copying. The text is selected below: press Ctrl+C or Cmd+C.'}
+}
+const num=a=>a.map((s,i)=>(i+1)+'. '+s).join('\n');
+$('copy').onclick=()=>{
+  const t=$('task').value.trim(),r=rules();
+  if(!t){$('m1').textContent='Write what you want done first.';$('task').focus();return}
+  if(!r.length){$('m1').textContent='Add at least one rule first.';$('rules').focus();return}
+  copy('TASK\n'+t+'\n\nRULES (follow every one)\n'+num(r)+'\n\nBefore you answer, check your draft against each rule and correct anything that breaks one. If a rule is unclear or two rules conflict, ask me instead of guessing. Do not add anything I did not ask for. Reply with only the finished work.','m1','Copied. Paste it into Claude, then bring its answer back here.');
+};
+$('fix').onclick=()=>{
+  const rs=results(),bad=rs.filter(x=>x.ok===false),good=rs.filter(x=>x.ok===true);
+  copy('Your answer did not follow these rules:\n'+num(bad.map(x=>x.rule+(x.why?' ('+x.why+')':'')))+(good.length?'\n\nKeep following these:\n'+num(good.map(x=>x.rule)):'')+'\n\nRewrite the whole answer so it follows every rule. Change only what is needed. Reply with only the finished work.','m2','Copied. Paste it into the same Claude chat.');
+};
+function save(){if(!demo)try{localStorage.setItem(KEY,JSON.stringify({task:$('task').value,rules:$('rules').value}))}catch{}}
+$('task').oninput=()=>{$('m1').textContent='';save()};
+$('rules').oninput=()=>{$('m1').textContent='';save();render()};
+$('ans').oninput=()=>{verdict={};$('m2').textContent='';render()};
+$('new').onclick=()=>{$('task').value=$('ans').value='';verdict={};$('m1').textContent=$('m2').textContent='';$('manual').hidden=true;save();render();$('task').focus()};
+if(demo){
+  $('demo').hidden=false;
+  $('task').value='Write a message telling the team that Friday’s meeting has moved to 2 PM.';
+  $('rules').value='Under 40 words\nNo bullet points\nInclude "2 PM"\nSound friendly, not formal';
+  $('ans').value='Dear colleagues,\n\nPlease be advised of the following changes to our schedule:\n\n- The meeting on Friday has been moved to 2 PM\n- All team members are expected to attend promptly\n- Kindly inform me in advance should you be unable to attend the meeting\n\nThank you for your cooperation and understanding.';
+}else try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');$('task').value=d.task||'';$('rules').value=d.rules||''}catch{}
+render();
+</script>
+</body>
+</html>
