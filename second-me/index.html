@@ -232,7 +232,7 @@ function rules(){
     h('div',{class:'row'},S.mind.length?btn('Copy rules for Claude',()=>{$('dlg').close();copy(brief(),'Copied. Paste it into each schedule.')},'go'):null,close()));
 }
 const SRC='https://raw.githubusercontent.com/hwbutias/Built-for-one-/claude/loving-sagan-zu8pdu/second-me/index.html';
-const OWNCOPY='Make me a private artifact from this page: '+SRC+'\nRead the file first. Then create the artifact from it without changing it, with the title "Second Me". Declare these page capabilities: db, sample and dictation. Do not share it with anyone. Then give me the link.';
+const OWNCOPY='Make me a private artifact from this page: '+SRC+'\nRead the file first. Then create the artifact from it without changing it, with the title "Second Me". Declare these page capabilities: db (only I may read or write it), sample and dictation. Do not share it with anyone. Then give me the link.';
 function connect(){
   open('Connect your schedules',db?h('p',{text:'Add this text to the end of each Claude schedule. From then on, it sends only what needs you to this page, and reads your answers back.'}):h('p',{text:'This website cannot receive messages. Your own private copy inside Claude can.'}),
     db?null:h('div',{},h('h3',{text:'First, get your own copy'}),h('p',{text:'Paste this into Claude. Then open the link it gives you.'}),h('div',{class:'row',style:'margin-top:10px'},btn('Copy the request',()=>copy(OWNCOPY,'Copied. Paste it into Claude.'),'go'))),
