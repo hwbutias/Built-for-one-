@@ -30,7 +30,7 @@ The website keeps everything in your own browser and cannot receive messages. A 
 
 ## What has been tested
 - Every button, on five screen sizes, with made-up data.
-- The schedule text, twice on real Claude, with made-up work and test files in place of the store. It followed a saved rule, added a follow-up and ignored a fake rule hidden in an email.
+- The schedule text, on real Claude, with made-up work and test files in place of the store. It followed a saved rule, added a follow-up, ignored a fake rule hidden in an email, and took someone off the list only once they had really replied.
 - Not tested yet: a real schedule writing to the page while it is open.
 
 ## Files
