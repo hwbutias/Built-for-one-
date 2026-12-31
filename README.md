@@ -21,7 +21,7 @@ I showed my brother an earlier version. He laughed and said the solution was [Cl
 |---|---|
 | It comes to you with quick decisions and a suggested answer | Quick, safe ones are agreed together. For anything risky, it will not suggest an answer |
 | You set a rule once | It offers a rule from the answer he just gave, and he says yes or no |
-| Work is organised into channels | Four fixed parts, one for each side of his job |
+| Work is organised into channels | Four parts to start with, or his own roles, each on its own line |
 | You can talk to it like a teammate | He can message Quartet, and it updates the list |
 | It keeps work moving | Handing over a task writes the ticket and adds it to his check-ups |
 
@@ -29,6 +29,8 @@ Quartet does not replace Duet. It has no agent of its own: it is the place where
 
 ## How it works
 - **The four lines:** each note is one thing that came in. Bright means it needs him, white means he did it, and a ring means his rules did it. Choose a line to see only that part.
+- **My roles:** he can swap the four parts for his own roles, up to eight. Jobs he does every weekday or every week appear by themselves on the right day.
+- **For you to do:** anything he keeps for himself stays on his own list until it is done.
 - **One card at a time:** a decision, one missing fact, a ticket, or security news in plain words.
 - **Message it:** type "What is urgent?", "Give the search page to Yaw" or "Ama asked me to join a call". The website understands simple messages. Inside Claude, his own Claude understands the rest. A message can never answer anything marked "Only you can decide": it opens the card, and he presses the button.
 - **Someone asked me:** when a person comes to him, he writes it down and sends a ready reply. Once he decides, the answer back to them is ready too.
