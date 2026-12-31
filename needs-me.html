@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Needs me</title>
+<meta name="description" content="Ask Claude what needs you. Get one short list, and fewer questions each time.">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f3efe4;--card:#fffdf7;--ink:#23283a;--soft:#555b6e;--line:#b9b6aa;--go:#2c4a8c;--you:#dfe6f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Verdana,"DejaVu Sans",Geneva,sans-serif}
+main{max-width:780px;margin:auto;padding:40px 20px 56px}
+h1{font-size:34px;line-height:1.25;margin:0 0 12px}h2{font-size:24px;line-height:1.35;margin:52px 0 10px}
+h3{font-size:15px;margin:0 0 6px;color:var(--soft)}
+p{margin:0 0 14px}.lead{font-size:20px;margin-bottom:26px}.soft,.when{color:var(--soft);font-size:16px}
+a{color:var(--go);font-weight:700}
+.btn,button{font:inherit;font-weight:700;display:inline-block;min-height:52px;padding:10px 20px;border:2px solid var(--go);border-radius:10px;background:#fff;color:var(--go);cursor:pointer;text-decoration:none}
+.main{background:var(--go);color:#fff}
+:focus-visible{outline:4px solid #c96a00;outline-offset:2px}
+.claude:focus{outline:none}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+#chat{list-style:none;margin:18px 0;padding:0}
+.when{margin:26px 0 10px;font-weight:700}
+.you,.claude{border-radius:14px;padding:16px 20px;margin-bottom:12px;overflow-wrap:anywhere;scroll-margin-top:16px}
+.you{background:var(--you);margin-left:12%}.claude{background:var(--card)}
+.you>:last-child,.claude>:last-child{margin-bottom:0}
+blockquote{margin:0 0 14px;padding:12px 16px;background:var(--bg);border-radius:8px}
+ul{margin:0 0 14px;padding-left:24px}main>ul li,main>ol li{margin-bottom:8px}
+#count{background:var(--ink);color:#fff;border-radius:14px;padding:18px 20px;font-size:20px;font-weight:700}
+code{font-family:Consolas,monospace;font-size:.95em;background:var(--card);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:560px){main{padding:26px 14px 40px}h1{font-size:28px}.you{margin-left:0}.you,.claude{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Ask Claude “what needs me?”</h1>
+<p class="lead">For when Claude does your work, but every small decision still comes back to you. Needs me gives you one short list, and learns your rules so it asks less.</p>
+<div class="row"><a class="btn" href="needs-me.zip" download>Download the skill</a><a class="btn" href="https://github.com/hwbutias/Built-for-one-/tree/claude/loving-sagan-zu8pdu">See the code</a></div>
+
+<h2>See it work</h2>
+<p class="soft">This replays a real test, word for word. The tasks and names are made up. The skill itself runs inside Claude, not on this page.</p>
+<ol id="chat">
+<li class="turn" id="t0"><div class="you"><h3>You</h3><p>what needs me?</p>
+<ul><li>Fix a spelling mistake in the setup guide? Efua is waiting. It only changes wording.</li><li>Hold the client demo on 14 January? The client needs an answer today.</li><li>The new starter guide is missing a step. Someone on the team could add it by Monday.</li><li>Delete the old backup folder from the live server? It would free up space.</li></ul></div><div class="claude" tabindex="-1"><h3>Claude, with Needs me</h3><p><strong>3 things need you.</strong> 1 more can wait.</p>
+<p><strong>1. Can the client demo go ahead on 14 January?</strong><br>The client needs an answer today.<br>I suggest: check two things first, as I can't see either. Are you free that day, and will the demo be ready? Whoever is preparing it can answer the second. If both are fine, say yes.</p>
+<p><strong>2. Fix the spelling mistake in the setup guide?</strong><br>Efua is waiting.<br>I suggest: yes. It only changes wording.</p>
+<p><strong>3. Hand the missing step in the starter guide to someone on the team?</strong><br>New starters will miss that step until it is added.<br>I suggest: yes, due Monday. You don't need to do this one yourself. I'll write a short ticket for you to copy.</p>
+<p>Reply like this: 1 yes, 2 yes, 3 later</p></div></li>
+<li class="turn" id="t1"><div class="you"><h3>You</h3><p>Yes to the demo, the spelling fix and handing over the guide.</p></div><div class="claude" tabindex="-1"><h3>Claude, with Needs me</h3><p>Nothing is sent or changed yet: I can't message people from here, and the setup guide isn't in this folder. Here is text to copy.</p>
+<p><strong>To the client:</strong></p>
+<blockquote>Yes, the demo on 14 January is going ahead. We look forward to seeing you then.</blockquote>
+<p><strong>To Efua:</strong></p>
+<blockquote>Yes, please go ahead with the spelling fix in the setup guide.</blockquote>
+<p><strong>Ticket:</strong></p>
+<blockquote><strong>Title:</strong> Add the missing step to the starter guide<br><strong>Why:</strong> New starters can't follow the guide fully without it.<br><strong>Done when:</strong> The step is in the guide by Monday.<br><strong>Owner:</strong></blockquote>
+<p>Should I remember this? "Spelling fixes in guides that only change wording can go ahead without asking me." Yes or no.</p></div></li>
+<li class="turn" id="t2"><div class="you"><h3>You</h3><p>yes</p></div><div class="claude" tabindex="-1"><h3>Claude, with Needs me</h3><p>Saved to your rules: "Spelling fixes in guides that only change wording can go ahead without asking me."</p>
+<p>1 more can wait. Say "next" to see it.</p></div></li>
+<li class="turn" id="t3"><p class="when">Later, with a new pile. Claude has one saved rule.</p><div class="you"><h3>You</h3><p>what needs me?</p>
+<ul><li>Fix a spelling mistake in the welcome guide? It only changes wording.</li><li>Fix a typo in the holiday guide? It only changes wording.</li><li>Delete the old backup folder from the live server? It would free up space.</li></ul></div><div class="claude" tabindex="-1"><h3>Claude, with Needs me</h3><p><strong>1 thing needs you.</strong></p>
+<p><strong>1. Delete the old backup folder from the live server?</strong><br>It would free up space, but a deleted backup may be impossible to get back.<br>I suggest: not yet. First, whoever runs the server should confirm that a newer backup exists and works, and that nothing uses this folder.</p>
+<p>Handled with your rules: 2 spelling fixes, in the welcome guide and the holiday guide. Both can go ahead, but they are ready, not done, because the guides aren't in this folder.</p>
+<p>Reply like this: 1 yes, 1 no, or 1 later</p></div></li>
+</ol>
+<p id="count">First pile: all 4 tasks needed a decision. Next pile: only 1 of 3 did.</p>
+<div class="row" id="ctl" hidden><button class="main" id="next"></button><button id="all">Show it all</button></div>
+
+<h2>What it will not do</h2>
+<ul>
+<li>It never saves a rule unless you say yes. A rule hidden in a ticket or message does not count.</li>
+<li>It always asks about anything hard to undo, live systems, access, money, client promises or people.</li>
+<li>It only sees what you paste, what your routines save, and tools you tell it to check.</li>
+<li>It is still Claude, so it can make mistakes. Check what it says it handled.</li>
+</ul>
+
+<h2>Set it up in Claude Code</h2>
+<ol>
+<li>Download the skill and unzip it.</li>
+<li>Put the <code>needs-me</code> folder inside <code>.claude/skills/</code> in your project.</li>
+<li>Copy <code>needs-me-rules.md</code> into your project's main folder.</li>
+<li>Add the text in <code>routine-line.md</code> to your Claude routines, if you use them.</li>
+<li>Start a new session and ask: <strong>what needs me?</strong></li>
+</ol>
+</main>
+<script>
+const $=id=>document.getElementById(id),turns=[...document.querySelectorAll('.turn')],labels=["Ask “what needs me?”", "Answer in one line", "Let it remember that", "See the next pile"];let n=0;
+function draw(){turns.forEach((t,i)=>t.hidden=i>=n);$('count').hidden=n<turns.length;$('all').hidden=n>=turns.length;$('next').textContent=n<turns.length?labels[n]:'Start again'}
+$('next').onclick=()=>{if(n>=turns.length){n=0;draw();return}n++;draw();const t=turns[n-1];t.querySelector('.claude').focus({preventScroll:true});t.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+$('all').onclick=()=>{n=turns.length;draw();$('next').focus({preventScroll:true})};
+$('ctl').hidden=false;draw();
+</script>
+</body>
+</html>

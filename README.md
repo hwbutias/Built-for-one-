@@ -4,6 +4,8 @@ Ask Claude **"what needs me?"** and get one short list of only what truly needs 
 
 It is a skill for Claude, not another app to open.
 
+**See it work:** https://one-at-a-time.onrender.com (a replay of a real test with made-up tasks)
+
 ## What it looks like
 From a test with made-up work:
 
