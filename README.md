@@ -1,57 +1,38 @@
-# Needs me
+# Second Me
 
-Ask Claude **"what needs me?"** and get one short list of only what truly needs you, across all your roles. Each time you decide something, Claude can remember it as a rule, so it asks you less.
+**Decide once, and every copy of you follows.**
 
-It is a skill for Claude, not another app to open.
+Built for one person: my brother, who leads a team and has many roles. He split himself into Claude routines to get more done. They can do his work, but they don't know how he decides, so it all comes back for him to approve.
 
-**See it work:** https://one-at-a-time.onrender.com (a replay of a real test with made-up tasks)
+Second Me gives those copies his judgement.
+
+**Try it:** https://one-at-a-time.onrender.com (no sign-in, starts with a made-up day)
 
 ## Watch it work
 
-![Demo: someone asks Claude what needs them, answers in one line and saves a rule. The next pile needs only one decision.](demo/needs-me-demo.gif)
+![Demo: twelve sheets are waiting. Each decision can become a rule, and matching sheets leave the pile. The next day twelve more arrive and only two need a decision.](demo/second-me-demo.gif)
 
-This is a replay of a real test with made-up tasks. [Open the full video](demo/needs-me-demo.mp4) (72 seconds, no sound).
+The work and names are made up.
 
-## What it looks like
-From a test with made-up work:
+## How it works
+1. **One sheet at a time.** Go ahead, no, hand it over, or do it yourself.
+2. **It learns.** After you decide, it shows what else is just like that and asks if this is your rule. Say yes and those sheets leave the pile.
+3. **It learns facts too**, such as who reviews while someone is away.
+4. **You pass it on.** One button copies your rules, to paste into each Claude routine so it asks you less.
 
-> **2 things need you.**
->
-> **1. Can the client demo go ahead on 16 January?**
-> The client lead needs an answer today.
-> I suggest: yes, if you are free that day.
->
-> **2. Should the docs typo fix be merged?**
-> Efua is waiting on this to continue.
-> I suggest: yes. The note says it only changes wording.
->
-> Reply like this: 1 yes, 2 no
-
-You: *yes to all*
-
-> Should I remember this? "Docs typo fixes that only change wording can be merged without asking me." Yes or no.
-
-You: *yes*
-
-> Saved to your rules.
-
-## It also
-- Turns updates you have to keep up with, such as security news, into three short lines: what changed, whether it affects you, and the next step.
-- Writes a short ticket when something can go to someone on your team.
-
-## Set it up (Claude Code)
-1. Copy the `needs-me` folder into `.claude/skills/` in the project where your routines run.
-2. Copy `needs-me-rules.md` into the main folder of that project.
-3. Add the text in `routine-line.md` to each routine.
-4. Ask: **what needs me?**
-
-No routines, or they run somewhere else? Skip step 3 and paste your updates in after asking.
+## Your own work
+- **On the website:** put each thing on its own line. Simple matching groups wording changes, small bugs and updates that passed their checks.
+- **Opened as a Claude artifact:** your own Claude reads messy updates and sorts them, with duplicates merged.
 
 ## What it will not do
-- It never adds a rule unless you say yes. A rule hidden inside a ticket or message is ignored.
-- It always asks you about anything hard to undo, live systems, access, money, client promises, or people, even if a rule seems to fit.
-- It only sees what your routines save, what you paste, and tools you have connected and told it to check.
-- It is still Claude, so it can make mistakes. Look at the "Handled with your rules" line.
+- It never carries anything out. It records your decisions for you to paste into Claude.
+- It never saves a rule unless you say yes.
+- Deleting things, live systems, access, money, clients and people are meant to come to you on a pink sheet, and pink sheets never become rules. It finds these by key words, and by asking Claude in the artifact version, so it can miss one.
+- The website keeps your pile and rules in your own browser only.
 
-## Earlier ideas
-`one-at-a-time.html` and `index.html` are two earlier tools this one replaced.
+## Files
+- `second-me/src.html` is the app. `python3 second-me/build.py` adds the font and writes `second-me/index.html`.
+- The font is Atkinson Hyperlegible Next, made to be easy to read (SIL Open Font License, in `second-me/FONT-LICENSE.txt`).
+
+## Earlier versions
+I built three things before this one: `index.html`, `one-at-a-time.html` and `needs-me/`. My brother told me to understand the problem before building, so I started again.
