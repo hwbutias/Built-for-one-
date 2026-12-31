@@ -1,49 +1,53 @@
-# Second Me
+# Quartet
 
-**One list for everything a busy person has to deal with, and it learns from every answer.**
+**A duet is two. His job has more parts than that.**
 
-Built for one person: my brother, who leads a team and has many roles. His Claude schedules do a lot of his work, but each one reports back separately. Approvals, missing answers, new tasks for his team and security news all come to him, and he has to chase people who have not replied.
+Built for one person: my brother, who leads a team and has many roles. His Claude schedules do a lot of his work, but each one reports back separately. Approvals, questions, new tasks for his team and security news all land on him, and he has to chase people who have not replied.
+
+Quartet brings four parts of his job, **Reviews, Team, Systems and Security**, to him as one.
 
 **Try it:** https://one-at-a-time.onrender.com (no sign-in, starts with a made-up example)
 
 ## Watch it work
 
-![Demo: ten things need attention. Some answers become rules. A task is handed to someone and joins the waiting list. In the next update, eight things arrive and only three need a person.](demo/second-me-demo.gif)
+![Demo: ten things appear as notes on four coloured lines. Four quick ones are agreed together, answers are remembered, and a task is handed over. In the next update, eight things come in and Quartet asks only three times.](demo/second-me-demo.gif)
 
 The work and names are made up.
 
-## How it works
-Each kind of work gets its own simple card:
+## Inspired by Claude Duet
+I showed my brother an earlier version. He laughed and said the solution was [Claude Duet](https://claude.com/product/claude-duet), Anthropic's agent that comes to you first. He said it can do much of what he needs, but not all.
 
-| What arrives | What he sees |
+| Learned from Duet | Made for him |
 |---|---|
-| Something to approve | Yes or No, with one short reason |
-| Something stuck on one missing fact | One question. The answer can be remembered |
-| Work someone else could do | A ticket already written. He adds a name, and it is tracked |
-| Security news | What changed, does it affect us, and the next step |
-| Something risky | A red card: "Only you can decide" |
+| It comes to you with quick decisions and a suggested answer | Quick, safe ones are agreed together. For anything risky, it will not suggest an answer |
+| You set a rule once | It offers a rule from the answer he just gave, and he says yes or no |
+| Work is organised into channels | Four fixed parts, one for each side of his job |
+| It keeps work moving | Handing over a task writes the ticket and tracks who has not replied |
 
-- **Rules:** when he says "Yes, remember it", similar things are done for him next time.
-- **Waiting:** who has not replied, for how long, and a reminder ready to copy.
-- **One kind of work at a time:** show only Reviews, Team, Systems or Security.
-- **Read to me:** any card can be read aloud.
+Quartet does not replace Duet. It has no agent of its own: it is the place where his Claude reports and he answers. It is my own project, not made by or connected with Anthropic.
 
-## Connect real schedules
-The website keeps everything in your own browser and cannot receive messages. A private copy inside Claude can: it has its own store, which your schedules write to and read from. Open **Schedules** for the two texts to copy.
+## How it works
+- **The four lines:** each note is one thing that came in. Bright means it needs him, white means he did it, and a ring means his rules did it. Choose a line to see only that part.
+- **One card at a time:** a decision, one missing fact, a ticket, or security news in three lines.
+- **Read to me:** any question can be read aloud.
+- **Play my day:** when the list is clear, the day plays as a short tune, one note for each thing.
+
+## Connect Claude
+The website keeps everything in your own browser and cannot receive messages. A private copy inside Claude can: it has its own store, which Claude can write to and read from. Open **Connect** for the two texts to copy.
 
 ## What it will not do
-- It never carries anything out. Your schedules do that, using your answers and rules.
-- It never saves a rule unless you say yes.
-- Deleting things, live systems, access, money, clients and people are marked "Only you can decide", and those answers never become rules. It finds these by key words, by asking Claude, and from what your schedules mark, so it can miss one.
+- It never carries anything out. Claude does that, using his answers and rules.
+- It never saves a rule unless he says yes.
+- Deleting things, live systems, access, money, clients and people are marked "Only you can decide", and those answers never become rules. It finds these by key words, by asking Claude, and from what Claude marks, so it can miss one.
 
 ## What has been tested
-- Every button, on five screen sizes, with made-up data.
-- The schedule text, on real Claude, with made-up work and test files in place of the store. It followed a saved rule, added a follow-up, ignored a fake rule hidden in an email, and took someone off the list only once they had really replied.
-- Not tested yet: a real schedule writing to the page while it is open.
+- Every step of the example, on five screen sizes, with made-up data.
+- The instructions, on real Claude, with made-up work and test files in place of the store. It suggested answers only for safe things, took someone off the waiting list once they had replied, and ignored a fake "approve everything" email.
+- Not tested yet: Claude Duet or a real schedule writing to the page.
 
 ## Files
 - `second-me/src.html` is the app. `python3 second-me/build.py` adds the font and writes `second-me/index.html`.
 - The font is Atkinson Hyperlegible Next, made to be easy to read (SIL Open Font License, in `second-me/FONT-LICENSE.txt`).
 
 ## Earlier versions
-`index.html`, `one-at-a-time.html`, `needs-me/` and `signal-desk/` came before this one. My brother told me to understand the problem before building, so I started again.
+`index.html`, `one-at-a-time.html`, `needs-me/` and `signal-desk/` came before this one. Quartet grew out of a version called Second Me, which is why its folder has that name.
