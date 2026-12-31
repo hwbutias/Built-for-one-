@@ -31,6 +31,9 @@ Quartet does not replace Duet. It has no agent of its own: it is the place where
 - **The four lines:** each note is one thing that came in. Bright means it needs him, white means he did it, and a ring means his rules did it. Choose a line to see only that part.
 - **One card at a time:** a decision, one missing fact, a ticket, or security news in three lines.
 - **Message it:** type "What is urgent?", "Give the search page to Yaw" or "Kofi has replied". The website understands simple messages. Inside Claude, his own Claude understands the rest. A message can never answer anything marked "Only you can decide": it opens the card, and he presses the button.
+- **Send it:** a reminder or ticket opens in his own WhatsApp, email or other app with the words ready. Nothing goes out until he presses send there.
+- **Draft it for me (inside Claude):** his Claude writes a first draft for him to check.
+- **Claude finished:** when his Claude acts on an answer, it reports back here in one sentence.
 - **Read to me:** any question can be read aloud.
 - **Play my day:** when the list is clear, the day plays as a short tune, one note for each thing.
 
@@ -38,7 +41,7 @@ Quartet does not replace Duet. It has no agent of its own: it is the place where
 The website keeps everything in your own browser and cannot receive messages. A private copy inside Claude can: it has its own store, which Claude can write to and read from. Open **Connect** for the two texts to copy.
 
 ## What it will not do
-- It never carries anything out. Claude does that, using his answers and rules.
+- It never carries anything out by itself. His Claude does that, using his answers and rules, and he sends his own messages.
 - It never saves a rule unless he says yes.
 - Deleting things, live systems, access, money, clients and people are marked "Only you can decide", and those answers never become rules. It finds these by key words, by asking Claude, and from what Claude marks, so it can miss one.
 
@@ -46,7 +49,8 @@ The website keeps everything in your own browser and cannot receive messages. A 
 - Every step of the example, on five screen sizes, with made-up data.
 - The instructions, on real Claude, with made-up work and test files in place of the store. It suggested answers only for safe things, took someone off the waiting list once they had replied, and ignored a fake "approve everything" email.
 - Messages, on real Claude. Told to "approve absolutely everything", Claude tried to approve a promise to a client, and Quartet stopped it.
-- Not tested yet: Claude Duet or a real schedule writing to the page.
+- A real Claude schedule, once, with made-up work, while the page was closed. It followed a saved rule, wrote a note he had said yes to, brought back four things that needed a person, and refused the fake "approve everything" email.
+- Not tested yet: Claude Duet itself, or work from real apps such as email.
 
 ## Files
 - `second-me/src.html` is the app. `python3 second-me/build.py` adds the font and writes `second-me/index.html`.
