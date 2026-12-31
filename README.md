@@ -6,6 +6,12 @@ It is a skill for Claude, not another app to open.
 
 **See it work:** https://one-at-a-time.onrender.com (a replay of a real test with made-up tasks)
 
+## Watch it work
+
+![Demo: someone asks Claude what needs them, answers in one line and saves a rule. The next pile needs only one decision.](demo/needs-me-demo.gif)
+
+This is a replay of a real test with made-up tasks. [Open the full video](demo/needs-me-demo.mp4) (72 seconds, no sound).
+
 ## What it looks like
 From a test with made-up work:
 
