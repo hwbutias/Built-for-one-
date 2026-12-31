@@ -1,23 +1,23 @@
 # Second Me
 
-**Decide once, and every copy of you follows.**
+**Answer once. Your rule answers the next ones like it.**
 
 Built for one person: my brother, who leads a team and has many roles. He split himself into Claude routines to get more done. They can do his work, but they don't know how he decides, so it all comes back for him to approve.
 
-Second Me gives those copies his judgement.
+Second Me turns his answers into rules those routines can follow.
 
 **Try it:** https://one-at-a-time.onrender.com (no sign-in, starts with a made-up day)
 
 ## Watch it work
 
-![Demo: twelve sheets are waiting. Each decision can become a rule, and matching sheets leave the pile. The next day twelve more arrive and only two need a decision.](demo/second-me-demo.gif)
+![Demo: twelve things need an answer. Each answer can become a rule, and the rule answers similar questions. The next day twelve more arrive and only two need an answer.](demo/second-me-demo.gif)
 
 The work and names are made up.
 
 ## How it works
-1. **One sheet at a time.** Go ahead, no, hand it over, or do it yourself.
-2. **It learns.** After you decide, it shows what else is just like that and asks if this is your rule. Say yes and those sheets leave the pile.
-3. **It learns facts too**, such as who reviews while someone is away.
+1. **One question at a time.** Answer yes or no, give it to someone, or do it yourself.
+2. **It learns.** It asks if the answer is the same every time and shows what else that would answer. Save the rule and those are answered too.
+3. **It learns facts**, such as who reviews while someone is away.
 4. **You pass it on.** One button copies your rules, to paste into each Claude routine so it asks you less.
 
 ## Your own work
@@ -25,9 +25,9 @@ The work and names are made up.
 - **Opened as a Claude artifact:** your own Claude reads messy updates and sorts them, with duplicates merged.
 
 ## What it will not do
-- It never carries anything out. It records your decisions for you to paste into Claude.
+- It never carries anything out. It records your answers for you to paste into Claude.
 - It never saves a rule unless you say yes.
-- Deleting things, live systems, access, money, clients and people are meant to come to you on a pink sheet, and pink sheets never become rules. It finds these by key words, and by asking Claude in the artifact version, so it can miss one.
+- Deleting things, live systems, access, money, clients and people are marked "Only you can decide", and those answers never become rules. It finds these by key words, and by asking Claude in the artifact version, so it can miss one.
 - The website keeps your pile and rules in your own browser only.
 
 ## Files
