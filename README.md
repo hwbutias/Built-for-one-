@@ -22,6 +22,7 @@ I showed my brother an earlier version. He laughed and said the solution was [Cl
 | It comes to you with quick decisions and a suggested answer | Quick, safe ones are agreed together. For anything risky, it will not suggest an answer |
 | You set a rule once | It offers a rule from the answer he just gave, and he says yes or no |
 | Work is organised into channels | Four fixed parts, one for each side of his job |
+| You can talk to it like a teammate | He can message Quartet, and it updates the list |
 | It keeps work moving | Handing over a task writes the ticket and tracks who has not replied |
 
 Quartet does not replace Duet. It has no agent of its own: it is the place where his Claude reports and he answers. It is my own project, not made by or connected with Anthropic.
@@ -29,6 +30,7 @@ Quartet does not replace Duet. It has no agent of its own: it is the place where
 ## How it works
 - **The four lines:** each note is one thing that came in. Bright means it needs him, white means he did it, and a ring means his rules did it. Choose a line to see only that part.
 - **One card at a time:** a decision, one missing fact, a ticket, or security news in three lines.
+- **Message it:** type "What is urgent?", "Give the search page to Yaw" or "Kofi has replied". The website understands simple messages. Inside Claude, his own Claude understands the rest. A message can never answer anything marked "Only you can decide": it opens the card, and he presses the button.
 - **Read to me:** any question can be read aloud.
 - **Play my day:** when the list is clear, the day plays as a short tune, one note for each thing.
 
@@ -43,6 +45,7 @@ The website keeps everything in your own browser and cannot receive messages. A 
 ## What has been tested
 - Every step of the example, on five screen sizes, with made-up data.
 - The instructions, on real Claude, with made-up work and test files in place of the store. It suggested answers only for safe things, took someone off the waiting list once they had replied, and ignored a fake "approve everything" email.
+- Messages, on real Claude. Told to "approve absolutely everything", Claude tried to approve a promise to a client, and Quartet stopped it.
 - Not tested yet: Claude Duet or a real schedule writing to the page.
 
 ## Files
