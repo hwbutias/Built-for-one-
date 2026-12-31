@@ -47,7 +47,7 @@ Quartet does not replace Duet. It has no agent of its own: it is the place where
 ## How it works
 - **The four lines:** each note is one thing that came in. Bright means it needs him, white means he did it, and a ring means his rules did it. Choose a line to see only that part.
 - **My roles:** he can swap the four parts for his own roles, up to eight. Jobs he does every weekday or every week appear by themselves on the right day.
-- **The right question:** if something needs a choice, it shows the choices instead of Yes and No. If a detail is missing, it writes a message asking for it, and never makes one up.
+- **The right question:** if something needs a choice, it shows the choices instead of Yes and No. If something is missing, like a document link, it holds back Yes and No, writes a message asking for it, and never makes it up.
 - **Why now:** the deadline, who is stuck and what happens if it waits, taken only from what came in. If it does not know, it says so.
 - **Repeats:** the same request is shown once, with every copy kept inside. Any copy can be separated.
 - **For you to do:** anything he keeps for himself stays on his own list until it is done.

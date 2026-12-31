@@ -132,6 +132,11 @@ const BY=new RegExp('\\b(?:by|before|until)\\s+((?:'+DAYS+')(?:\\s+(?:on\\s+)?(?
 const text=i=>i.title+'. '+(i.why||''),cap=t=>t?t[0].toUpperCase()+t.slice(1):'';
 const dueOf=i=>i.deadline||cap((text(i).match(BY)||text(i).match(/\b(today|tonight)\b/i)||[])[1]||'');
 const stuckOf=i=>{if(i.blocked)return i.blocked;if(i.first&&i.asker)return i.asker;const m=text(i).match(/([^.,;?!]+?)\s+(?:(?:is|are)\s+(?:blocked|stuck|waiting)\b|(?:cannot|can't)\s+(?:continue|start|work)\b)/i);if(!m)return'';const w=m[1].trim().replace(/^(and|but|so|because|while)\s+/i,'');return/^(nobody|no one|none|it|this)\b/i.test(w)||w.split(' ').length>5?'':cap(w)};
+// Something needed is not there, so yes or no is not the question yet. askMe means they said they have it now.
+const NEED='(?:documents?|docs?|links?|files?|attachments?|details?|information|info|reports?|results?|versions?|dates?|times?|numbers?|names?|address|addresses|screenshots?|plans?|quotes?|invoices?|budgets?|costs?|prices?|logs?|notes?)';
+const GONE=[new RegExp("((?:[\\w'-]+ ){0,4}"+NEED+")\\s+(?:(?:is|are|was|were)\\s+(?:still\\s+)?(?:missing|not (?:there|attached|included|provided|shared|given|working)|broken)|(?:isn't|aren't|wasn't|weren't)\\s+(?:there|attached|included|provided|shared|given|working))",'i'),
+  new RegExp("\\b(?:missing|(?:there is |has |with )?no|without|(?:forgot|did not|didn't) (?:to )?(?:attach|include|send|share)|(?:cannot|can't) (?:find|open))\\s+((?:the |an? |any )?(?:[\\w'-]+ ){0,2}"+NEED+")\\b(?!\\s+(?:is|are|was|were)\\s+(?:missing|needed))(?=\\s*(?:$|[.,;!]|was|is|were|are|attached|included|yet|here|given|provided))",'i')];
+const gapOf=i=>{if(i.type!=='decide'||i.askMe)return'';for(const p of (i.why||'').split(/[.;!]\s+|[.;!]$/).concat(i.title))for(const x of GONE){const m=p.match(x);if(m){const w=m[1].trim().replace(/^(and|but|because|so|as|while)\s+/i,'').replace(/^(any|an?)\s+/i,'the ');if(/^(no|not|none|nothing)\b/i.test(w))continue;const t=w[0].toLowerCase()+w.slice(1);return/^(the|their|our|your|my|his|her|its|this|that)\b/.test(t)?t:'the '+t}}return''};
 const isHot=i=>!!(i.first||stuckOf(i)||/today|tonight|noon|\d:\d\d/i.test(dueOf(i)));
 const riskOf=i=>i.risk||(RISK.find(([r])=>r.test(i.title+' '+(i.why||'')))||[])[1]||'';
 const make=i=>{if(!i.ask&&i.type!=='ticket'&&i.type!=='know'&&i.type!=='todo'&&(OPEN.test(i.title)||EITHER.test(i.title)))i={...i,g:'',ask:/^(which|what|who|when|where|how)\b/i.test(i.title)?'Your answer':'What do you choose?',options:i.options?.length?i.options:optionsOf(i.title)};const type=i.type==='ticket'||i.type==='know'?i.type:i.ask?'fact':'decide';return{...i,type,id:i.id||uid(),risk:type==='know'?'':riskOf(i),suggest:/^(yes|no)$/.test(i.suggest)?i.suggest:'',area:AREAS.includes(i.area)?i.area:'Other',s:'',by:null}};
@@ -151,7 +156,7 @@ const resting=()=>S.items.filter(i=>!i.s&&i.rest>Date.now()),left=()=>S.items.fi
 const now=()=>{const L=shown();return L.find(i=>i.id===sel)||L[0]};
 const mark=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
 let timer;const say=t=>{const m=$('msg');m.textContent=t;if(m.showPopover){m.popover='manual';if(m.matches(':popover-open'))m.hidePopover();m.showPopover()}clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',4200)};
-const canLearn=i=>!i.risk&&!i.askMe&&(i.type==='decide'||i.type==='fact');
+const canLearn=i=>!i.risk&&!i.askMe&&!gapOf(i)&&(i.type==='decide'||i.type==='fact');
 const knows=i=>canLearn(i)&&S.mind.find(m=>i.known?m.id===i.known:!!i.g&&m.g===i.g);
 const did=i=>i.job&&i.s==='seen'?'Done':({go:'Yes',no:'No',give:'Give to '+(i.who||'someone on the team')+(i.done?'. Done when: '+i.done:''),mine:'I will do it',fact:i.who,seen:'I have read it'})[i.s];
 const plain=t=>t.replace(/\?$/,'');
@@ -162,7 +167,7 @@ const applyRules=(track=true)=>S.items.forEach(i=>{if(!i.s){const m=knows(i);if(
 const alike=L=>left().filter(x=>x.g===L.g&&canLearn(x));
 
 // Quick ones: safe, and it already has an answer ready. He sees every one before he agrees.
-const advise=i=>!i.risk&&!i.askMe&&i.type==='decide'?i.suggest:'';
+const advise=i=>!i.risk&&!i.askMe&&!gapOf(i)&&i.type==='decide'?i.suggest:'';
 const quick=()=>shown().filter(i=>advise(i)&&!i.later);
 function agree(ids){
   mark();S.q++;const kinds=new Map();S.items.forEach(i=>{if(!ids.includes(i.id)||i.s)return;i.s=advise(i)==='no'?'no':'go';i.who='';i.by=null;
@@ -207,7 +212,7 @@ const H1=t=>h('h1',{text:t,tabindex:'-1'}),H2=t=>h('h2',{text:t,tabindex:'-1'});
 
 // ---- today ----
 const KIND={decide:'Decide',fact:'Answer once',ticket:'Hand over',know:'Good to know',todo:'Regular job'};
-const GROUPS=[['me','Needs your decision'],['quick','Quick to review'],['miss','Needs an answer from you'],['job','Regular jobs'],['hand','To hand over'],['know','Good to know']],groupOf=i=>i.risk?'me':{fact:'miss',ticket:'hand',know:'know',todo:'job'}[i.type]||(advise(i)?'quick':'me');
+const GROUPS=[['me','Needs your decision'],['quick','Quick to review'],['miss','Needs an answer from you'],['gap','Something is missing'],['job','Regular jobs'],['hand','To hand over'],['know','Good to know']],groupOf=i=>gapOf(i)?'gap':i.risk?'me':{fact:'miss',ticket:'hand',know:'know',todo:'job'}[i.type]||(advise(i)?'quick':'me');
 const hello=()=>{const t=new Date().getHours();return t<12?'Good morning.':t<18?'Good afternoon.':'Good evening.'};
 function score(cur,Qk){
   const T=S.items,parts=AREAS.concat(T.some(i=>i.area==='Other')?'Other':[]);
@@ -253,12 +258,13 @@ const answerTo=i=>'Hi '+i.asker+', about "'+plain(i.title)+'": '+({go:'yes, plea
 const HARD=[[/software/i,['Has it been tried somewhere safe?','Who will watch it afterwards?','How do we undo it?']],[/undo|undone|delet|eras|wipe/i,['Is there a newer copy, and does it work?','Does anyone still use it?','How do we get it back if we are wrong?']],[/client|customer/i,['Can the team really do this in time?','What could stop it?','Who tells the client if it slips?']],[/access|password|permission|secret|credential|firewall|security/i,['What is the least they need?','When should it end?','Who else must agree?']],[/money|pay|salary|invoice|refund|budget|contract|buy/i,['What does it cost in total?','Is there money set aside for it?','Who else must agree?']],[/live|production|prod\b/i,['Has it been tried somewhere safe?','Who will watch it afterwards?','How do we undo it?']],[/person|hire|hiring|dismiss|complaint|sick|legal/i,['Have I heard their side?','Who else needs to know?','Is this the right time?']]];
 const first3=i=>i.type==='fact'?['What are the choices?','What happens if we wait?','Who else does this affect?']:(HARD.find(([x])=>x.test(i.risk))||HARD.find(([x])=>x.test(i.title))||[0,['What happens if we are wrong?','Can we undo it?','Who else should agree?']])[1];
 function askFirst(i){
+  const g=gapOf(i);
   const d=$('dlg'),w=h('input',{id:'aq',autocomplete:'off',placeholder:'A name'});
   const ok=()=>{const who=w.value.trim();if(!who){w.focus();return say('Type a name first')}
-    mark();const x=S.items.find(y=>y.id===i.id);x.later=Date.now();S.wait.push({id:uid(),who,what:'Answer my questions: '+plain(i.title),at:Date.now(),project:'',side:'',due:day(1)});sel=null;go();
-    sendBox('Hi '+who+', before I decide on "'+plain(i.title)+'", please help me with these:\n'+first3(i).map(q=>'- '+q).join('\n'),'Questions for '+who)};
+    mark();const x=S.items.find(y=>y.id===i.id);x.later=Date.now();S.wait.push({id:uid(),who,what:(g?'Send '+g+': ':'Answer my questions: ')+plain(i.title),at:Date.now(),project:'',side:'',due:day(1)});sel=null;go();
+    sendBox(g?'Hi '+who+', I cannot look at "'+plain(i.title)+'" yet, because I do not have '+g+'. Please can you send it to me?':'Hi '+who+', before I decide on "'+plain(i.title)+'", please help me with these:\n'+first3(i).map(q=>'- '+q).join('\n'),'Questions for '+who)};
   w.onkeydown=e=>{if(e.key==='Enter')ok()};
-  d.replaceChildren(h('div',{},h('h2',{id:'dt',text:'Who would know?'}),h('p',{class:'sub',text:'I will write the questions. This decision waits at the end of your list until you are ready.'}),h('div',{},h('label',{for:'aq',text:'Name'}),w),h('div',{class:'row'},btn('Write the questions',ok,'go'),btn('Close',()=>d.close(),'text'))));if(!d.open)d.showModal();w.focus();
+  d.replaceChildren(h('div',{},h('h2',{id:'dt',text:g?'Who can send it?':'Who would know?'}),h('p',{class:'sub',text:(g?'I will write the message.':'I will write the questions.')+' This decision waits at the end of your list until you are ready.'}),h('div',{},h('label',{for:'aq',text:'Name'}),w),h('div',{class:'row'},btn(g?'Write the message':'Write the questions',ok,'go'),btn('Close',()=>d.close(),'text'))));if(!d.open)d.showModal();w.focus();
 }
 
 // ---- talk to it ----
@@ -278,6 +284,7 @@ function act1(a,i,who=''){ // risky things are never answered from a message
   if(a==='give'){if(!who)return'Who should do '+T+'?';open1(i);decide('give',who);return T+' is with '+who+' now, and on your check-ups list. I have not messaged '+who+'.'}
   if(a==='mine'){open1(i);decide('mine');return T+' is on your own list.'}
   if(i.type==='todo'&&a==='go'){open1(i);decide('seen');return T+': done.'}
+  if(gapOf(i)){open1(i);return T+' cannot be decided yet: '+gapOf(i)+' is missing. I opened it so you can ask for it.'}
   if(i.type!=='decide'){open1(i);return T+' needs more than yes or no. I opened it for you.'}
   open1(i);decide(a);return T+': '+(a==='go'?'yes':'no')+'.';
 }
@@ -395,7 +402,8 @@ function card(i){
     const f=h('input',{id:'fact',autocomplete:'off',placeholder:i.options?.length?'Or type another answer':'Type a short answer'}),ok=()=>f.value.trim()?decide('fact',f.value.trim()):(f.focus(),say('Type an answer first'));f.onkeydown=e=>{if(e.key==='Enter')ok()};
     return shell(cls,meta,i.title,i,why,i.risk?h('p',{class:'tip'},h('b',{text:i.risk+'.'}),'I will not suggest an answer here.'):null,h('div',{},h('label',{for:'fact',text:i.ask}),i.options?.length?h('div',{class:'row names'},...i.options.map(o=>btn(o,()=>{f.value=o}))):null,f),h('div',{class:'row'},btn('Save answer',ok,'go'),i.g?null:btn('Ask for what is missing',()=>askFirst(i))),foot(hand(),mine()));
   }
-  const a=advise(i);
+  const a=advise(i),gap=gapOf(i);
+  if(gap)return shell(cls,meta.replace('. '+KIND.decide,'. Something is missing'),i.title,i,why,h('p',{class:'tip'},h('b',{text:'You cannot decide this yet.'}),'You still need '+gap+'.'),h('div',{class:'row'},btn('Ask for it',()=>askFirst(i),'go'),btn('I have it now',()=>{mark();S.items.find(x=>x.id===i.id).askMe=true;sel=i.id;go()})),foot(hand(),mine()));
   return shell(cls,meta,i.title,i,why,i.risk?h('p',{class:'tip'},h('b',{text:i.risk+'.'}),'I will not suggest an answer here.'):a?h('p',{class:'tip'},h('b',{text:'I suggest '+a+'.'})):null,i.risk?h('div',{},h('h3',{class:'t',text:'Check these first'}),h('ul',{class:'dots'},...first3(i).map(q=>h('li',{text:q}))),h('div',{class:'row',style:'margin-top:12px'},btn('Ask someone first',()=>askFirst(i)),ai?btn('Show me both sides',()=>bothSides(i)):null)):null,h('div',{class:'two'},btn('Yes',()=>decide('go'),a==='no'||i.risk?'':'go'),btn('No',()=>decide('no'),a==='no'?'go':'')),foot(hand(),mine()));
 }
 // A ticket is written for him. Handing it over also starts the follow-up.
@@ -546,6 +554,7 @@ Do not send me a long update. Use my artifact called "Quartet" and its database.
    - deadline, blocked (who is stuck) and late (what happens if it waits): only if the facts say so. Never guess
    Then add what fits:
    - A decision: kind (a short lowercase word shared by things one rule could safely decide) and label (that kind as a phrase, such as "Wording-only changes"). Add suggest, "yes" or "no", only if it has no risk and the facts clearly support one answer
+   - Something needed is missing, like a document or a link: say so in why, like "The document link is missing."
    - I must choose something, or you are missing one fact: ask (that one question), and options if you know them (a list, up to 4). Add kind only if one answer fits every case
    - Work someone on my team could do: type "ticket", title as the task, and done (how we know it is finished)
    - News such as a security update: type "know", with plain (what it means in one sentence without jargon), changed, affects and next, one short sentence each. In affects, say "Not checked yet." unless you checked
