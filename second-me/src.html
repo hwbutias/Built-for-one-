@@ -62,7 +62,7 @@ input,textarea,select{width:100%;min-height:52px;font:400 18px/1.45 Atk,Verdana,
 .stage .row{margin-top:18px}.stage .row button{border-color:#ffffff8a;color:#fff;border-radius:999px;min-height:44px;padding:8px 18px}.stage .row button:hover{background:#ffffff1a}
 .dots li{padding:4px 0 4px 24px;position:relative;font-size:18px}.dots li::before{content:"";position:absolute;left:4px;top:14px;width:9px;height:9px;border-radius:50%;border:2px solid #8f1747}
 .chips{margin-bottom:16px}.chips button{border-radius:999px;min-height:44px;padding:8px 18px}.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.tick{display:flex;gap:12px;align-items:center;min-height:44px;margin:0;font-weight:600}.tick input{width:24px;height:24px;min-height:0;flex:none;accent-color:#7a2fa0}dialog dd{font-size:18px}
+.names{margin-bottom:10px}.names button{border-radius:999px;min-height:44px;padding:8px 18px}.tick{display:flex;gap:12px;align-items:center;min-height:44px;margin:0;font-weight:600}.tick input{width:24px;height:24px;min-height:0;flex:none;accent-color:#7a2fa0}dialog dd{font-size:18px}
 #add{display:grid;gap:14px}.pair{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1fr);gap:12px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 h3.t{font-size:20px;font-weight:700}
 summary{min-height:44px;padding:10px 0;font-weight:700;cursor:pointer}pre{white-space:pre-wrap;font:inherit;font-size:16px;margin:0}
@@ -385,10 +385,11 @@ function card(i){
 }
 // A ticket is written for him. Handing it over also starts the follow-up.
 function ticket(i){
-  const w=h('input',{id:'who',autocomplete:'off',placeholder:'A name',list:'people'}),t=h('input',{id:'task',autocomplete:'off'}),d=h('textarea',{id:'done'}),T2=tagFields();t.value=i.type==='know'&&i.next?i.next:plain(i.title);d.value=i.done||'';const km=S.mind.find(m=>m.id===i.known&&(m.act==='fact'||m.act==='give'));if(km)w.value=km.who;
+  const w=h('input',{id:'who',autocomplete:'off',placeholder:S.wait.length?'Or type another name':'Type a name, such as Kofi'}),t=h('input',{id:'task',autocomplete:'off'}),d=h('textarea',{id:'done'}),T2=tagFields();t.value=i.type==='know'&&i.next?i.next:plain(i.title);d.value=i.done||'';const km=S.mind.find(m=>m.id===i.known&&(m.act==='fact'||m.act==='give'));if(km)w.value=km.who;
   const ok=async c=>{const who=w.value.trim(),task=t.value.trim();if(!who||!task){(who?t:w).focus();return say(who?'Type the task first':'Type a name first')}
     const text='Task: '+task+'\nFor: '+who+(i.why||i.changed?'\nWhy: '+(i.why||i.changed):'')+(d.value.trim()?'\nDone when: '+d.value.trim():'')+(T2.get().project?'\nProject: '+T2.get().project:'')+(T2.get().due?'\nDue: '+nice(T2.get().due):'');decide('give',who,{title:task,done:d.value.trim(),...T2.get()});if(c)sendBox(text,'Ticket for '+who,task);else if(!i.asker)say(who+' is on your check-ups list')};
-  return[h('div',{},h('label',{for:'who',text:'Who should do it?'}),w,h('datalist',{id:'people'},...[...new Set(S.wait.map(x=>x.who))].map(value=>h('option',{value})))),h('div',{},h('label',{for:'task',text:'Task'}),t),h('div',{},h('label',{for:'done',text:'Done when'}),d),T2.el,
+  const P=[...new Set(S.wait.map(x=>x.who))].slice(0,6);
+  return[h('div',{},h('label',{for:'task',text:'The task'}),t),h('div',{},h('label',{for:'who',text:'Who will do it?'}),P.length?h('div',{class:'row names'},...P.map(x=>btn(x,()=>{w.value=x}))):null,w),h('div',{},h('label',{for:'done',text:'Done when'}),d),T2.el,
     h('div',{class:'row'},btn('Send and track it',()=>ok(true),'go'),btn('Just track it',()=>ok(false)))];
 }
 // Which project, whose it is, and when it is due. All of it is optional.
