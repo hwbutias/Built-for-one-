@@ -27,6 +27,10 @@ You: *yes*
 
 > Saved to your rules.
 
+## It also
+- Turns updates you have to keep up with, such as security news, into three short lines: what changed, whether it affects you, and the next step.
+- Writes a short ticket when something can go to someone on your team.
+
 ## Set it up (Claude Code)
 1. Copy the `needs-me` folder into `.claude/skills/` in the project where your routines run.
 2. Copy `needs-me-rules.md` into the main folder of that project.
